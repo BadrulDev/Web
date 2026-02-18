@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Freelancers</title>
+
+    <link rel="stylesheet" href="style/css/bootstrap.css">
+    <link rel="stylesheet" href="style/css/bootstrap.min.css">
+    <link rel="stylesheet" href="style/css/bootstrap-grid.css">
+    <link rel="stylesheet" href="style/css/bootstrap-reboot.css">
+    <link rel="stylesheet" href="style/css/bootstrap-reboot.min.css">
+    <script src="style/js/bootstrap.js"></script>
+    <script src="style/js/bootstrap.min.js"></script>
+    <script src="style/js/bootstrap.bundle.min.js"></script>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+        body {
+            background: #f8f9fa;
+        }
+        .badge-status {
+            font-size: 0.85rem;
+        }
+        .table td {
+            vertical-align: middle;
+        }
+        .action-btns button {
+            margin-right: 4px;
+        }
+    </style>
+</head>
+
+<body style="background-color:powderblue;" class="d-flex justify-content-center align-items-center min-vh-100 bg-light">
+
+<div class="container py-5">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Freelancers</h2>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addFreelancerModal">
+            <i class="bi bi-plus-circle"></i> Add Freelancer
+        </button>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by name or email..." onkeyup="handleSearch(event)">
+                <button class="btn btn-primary" onclick="executeSearch()">Search</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Wrapper -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Skills</th>
+                            <th>Hobbies</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="freelancerTable">
+                        <tr>
+                            <td colspan="8" class="text-center py-4">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                  <button class="btn btn-outline-secondary btn-sm" id="prevBtn" onclick="prevPage()">
+                      Previous
+                  </button>
+
+                  <span class="fw-semibold">
+                      Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+                  </span>
+
+                  <button class="btn btn-outline-secondary btn-sm" id="nextBtn" onclick="nextPage()">
+                      Next
+                  </button>
+              </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addFreelancerModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="modalTitle">Add New Freelancer</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addFreelancerForm">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" id="regUsername" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="regEmail" required placeholder="name@example.com">
+                        <div id="emailError" class="text-danger small" style="display:none;">Please enter a valid email address.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Phone</label>
+                      <input type="tel" 
+                            class="form-control" 
+                            id="regPhone" 
+                            placeholder="012-3456789" 
+                            required>
+                      <div class="form-text">Format: 012-3456789</div>
+                  </div>
+                    <div class="mb-3">
+                        <label class="form-label">Skillsets (comma separated)</label>
+                        <input type="text" class="form-control" id="regSkills" placeholder="e.g. C#, SQL, JavaScript">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Hobbies (comma separated)</label>
+                        <input type="text" class="form-control" id="regHobbies" placeholder="e.g. Reading, Hiking">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="submitFreelancer()">Save Freelancer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editFreelancerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg"> <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Edit Freelancer Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editFreelancerForm">
+                    <input type="hidden" id="editFreelancerId">
+                    
+                    <h6 class="fw-bold border-bottom pb-2">Basic Information</h6>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small">Username</label>
+                            <input type="text" class="form-control" id="editUsername" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Email</label>
+                            <input type="email" class="form-control" id="editEmail" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Phone</label>
+                            <input type="tel" class="form-control" id="editPhone" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold border-bottom pb-2">Skills</h6>
+                            <div id="skillsContainer"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold border-bottom pb-2">Hobbies</h6>
+                            <div id="hobbiesContainer"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="updateEverything()">Save All Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addMoreInfoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">Add Skills & Hobbies</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="addInfoFreelancerId">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">New Skillsets</label>
+                    <textarea class="form-control" id="newSkillsInput" placeholder="Enter skills separated by commas (e.g. Python, Azure)"></textarea>
+                    <div class="form-text">Separate multiple items with commas.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">New Hobbies</label>
+                    <textarea class="form-control" id="newHobbiesInput" placeholder="Enter hobbies separated by commas (e.g. Photography, Cycling)"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-info text-white" onclick="submitNewInfo()">Add Items</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_URL = "https://localhost:7053/api/v1/freelancers";
+let allFreelancers = [];
+let currentPage = 1;
+const rowsPerPage = 8; // Adjust this number as needed
+
+// Initial Fetch
+fetch(API_URL)
+    .then(res => {
+        if (!res.ok) throw new Error("Failed to fetch data");
+        return res.json();
+    })
+    .then(data => {
+        allFreelancers = data;
+        renderTable();
+    })
+    .catch(err => {
+        document.getElementById("freelancerTable").innerHTML = `
+            <tr>
+                <td colspan="8" class="text-danger text-center py-4">
+                    ${err.message}
+                </td>
+            </tr>
+        `;
+    });
+
+function renderTable() {
+    const tableBody = document.getElementById("freelancerTable");
+    const totalPagesElement = document.getElementById("totalPages");
+    const currentPageElement = document.getElementById("currentPage");
+    
+    // Calculate Pagination
+    const totalPages = Math.ceil(allFreelancers.length / rowsPerPage) || 1;
+    const startIndex = (currentPage - 1) * rowsPerPage;
+    const endIndex = startIndex + rowsPerPage;
+    const paginatedItems = allFreelancers.slice(startIndex, endIndex);
+
+    // Update UI Elements
+    tableBody.innerHTML = "";
+    currentPageElement.innerText = currentPage;
+    totalPagesElement.innerText = totalPages;
+    
+    // Disable/Enable buttons
+    document.getElementById("prevBtn").disabled = currentPage === 1;
+    document.getElementById("nextBtn").disabled = currentPage === totalPages;
+
+    if (paginatedItems.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="8" class="text-center py-4">No freelancers found.</td></tr>';
+        return;
+    }
+
+    paginatedItems.forEach((f, index) => {
+        const skills = f.skillsets?.length ? f.skillsets.map(s => s.skillsetname).join(", ") : "—";
+        const hobbies = f.hobbies?.length ? f.hobbies.map(h => h.hobbyname).join(", ") : "—";
+        const statusBadge = f.isArchived
+            ? `<span class="badge bg-secondary badge-status">Archived</span>`
+            : `<span class="badge bg-success badge-status">Active</span>`;
+
+        tableBody.innerHTML += `
+            <tr>
+                <td>${startIndex + index + 1}</td>
+                <td class="fw-semibold">${f.username}</td>
+                <td>${f.email}</td>
+                <td>${f.phone}</td>
+                <td>${statusBadge}</td>
+                <td>${skills}</td>
+                <td>${hobbies}</td>
+                <td class="text-center action-btns">
+                    <button class="btn btn-sm btn-outline-primary" onclick="openAddInfoModal(${f.id})">
+                        <i class="bi bi-plus-circle"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="editFreelancer(${f.id})">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" data-id="${f.id}" data-status="${f.isArchived}" onclick="archiveFreelancer(this)">
+                        <i class="bi ${f.isArchived ? 'bi-arrow-counterclockwise' : 'bi-archive'}"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function executeSearch() {
+    const searchTerm = document.getElementById("searchInput").value.trim();
+    
+    // If search is empty, fetch all freelancers again (or use the cached allFreelancers)
+    if (searchTerm === "") {
+        fetch(API_URL)
+            .then(res => res.json())
+            .then(data => {
+                allFreelancers = data;
+                currentPage = 1;
+                renderTable();
+            });
+        return;
+    }
+
+    // Call the search API
+    fetch(`https://localhost:7053/api/v1/freelancers/search?Search=${encodeURIComponent(searchTerm)}`)
+        .then(res => {
+            if (!res.ok) throw new Error("Search failed");
+            return res.json();
+        })
+        .then(data => {
+            allFreelancers = data; // Update the global list with search results
+            currentPage = 1;       // Reset to page 1
+            renderTable();         // Re-render
+        })
+        .catch(err => {
+            console.error(err);
+            document.getElementById("freelancerTable").innerHTML = `
+                <tr><td colspan="8" class="text-center text-danger">No results found for "${searchTerm}"</td></tr>
+            `;
+        });
+}
+
+
+function handleSearch(event) {
+    if (event.key === "Enter") {
+        executeSearch();
+    }
+}
+
+// Navigation Functions
+function prevPage() {
+    if (currentPage > 1) {
+        currentPage--;
+        renderTable();
+    }
+}
+
+function nextPage() {
+    const totalPages = Math.ceil(allFreelancers.length / rowsPerPage);
+    if (currentPage < totalPages) {
+        currentPage++;
+        renderTable();
+    }
+}
+
+function archiveFreelancer(btn) {
+    const id = btn.dataset.id;
+    const current = btn.dataset.status === "true";
+    const newStatus = !current;
+
+    if (!confirm(`Are you sure you want to ${newStatus ? "archive" : "activate"} this freelancer?`)) return;
+
+    fetch(`https://localhost:7053/api/v1/freelancers/${id}/archive`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: Number(id), status: newStatus })
+    })
+    .then(res => {
+        if (!res.ok) throw new Error("Action failed");
+        location.reload();
+    })
+    .catch(err => alert(err.message));
+}
+
+function submitFreelancer() {
+    const username = document.getElementById("regUsername").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+    
+    // 1. Regex Patterns
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // Regex for xxx-xxxxxxx (3 digits, hyphen, 7 digits)
+    const phoneRegex = /^\d{3}-\d{7}$/; 
+    
+    // 2. Client-side Validation
+    if (!username || !email || !phone) {
+        alert("All fields are required.");
+        return;
+    }
+
+    // Email Validation
+    if (!emailRegex.test(email)) {
+        alert("Invalid email format! Please include an '@' and a domain (e.g., .com).");
+        document.getElementById("regEmail").classList.add("is-invalid");
+        return;
+    } else {
+        document.getElementById("regEmail").classList.remove("is-invalid");
+    }
+
+    // Phone Validation
+    if (!phoneRegex.test(phone)) {
+        alert("Invalid phone format! Please use the format xxx-xxxxxxx (e.g., 012-3456789).");
+        document.getElementById("regPhone").classList.add("is-invalid");
+        return;
+    } else {
+        document.getElementById("regPhone").classList.remove("is-invalid");
+    }
+
+    const payload = {
+        username,
+        email,
+        phone,
+        skillsets: document.getElementById("regSkills").value.split(',').map(s => s.trim()).filter(s => s),
+        hobbies: document.getElementById("regHobbies").value.split(',').map(h => h.trim()).filter(h => h)
+    };
+
+    fetch("https://localhost:7053/api/v1/freelancers/create_freelance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    })
+    .then(async res => {
+        const data = await res.json();
+
+        if (res.ok) {
+            alert("Freelancer added successfully!");
+            location.reload();
+        } else {
+            let errorMsg = "An error occurred";
+            if (Array.isArray(data) && data.length > 0) {
+                errorMsg = data[0].errorMessage; 
+            } else if (data.errors) {
+                errorMsg = Object.values(data.errors).flat().join("\n");
+            } else if (data.message) {
+                errorMsg = data.message;
+            }
+            throw new Error(errorMsg);
+        }
+    })
+    .catch(err => {
+        alert("Error from Server: " + err.message);
+    });
+}
+
+// 1. Open Modal and Populate
+function editFreelancer(id) {
+    const f = allFreelancers.find(freelancer => freelancer.id === id);
+    if (!f) return;
+
+    // Set basic info
+    document.getElementById("editFreelancerId").value = f.id;
+    document.getElementById("editUsername").value = f.username;
+    document.getElementById("editEmail").value = f.email;
+    document.getElementById("editPhone").value = f.phone;
+
+    // Render Skills Inputs
+    const skillsCont = document.getElementById("skillsContainer");
+    skillsCont.innerHTML = "";
+    f.skillsets.forEach(s => {
+        skillsCont.innerHTML += `
+            <div class="input-group mb-2">
+                <input type="text" class="form-control form-control-sm skill-input" 
+                       data-id="${s.id}" value="${s.skillsetname}">
+            </div>`;
+    });
+
+    // Render Hobbies Inputs
+    const hobbiesCont = document.getElementById("hobbiesContainer");
+    hobbiesCont.innerHTML = "";
+    f.hobbies.forEach(h => {
+        hobbiesCont.innerHTML += `
+            <div class="input-group mb-2">
+                <input type="text" class="form-control form-control-sm hobby-input" 
+                       data-id="${h.id}" value="${h.hobbyname}">
+            </div>`;
+    });
+
+    new bootstrap.Modal(document.getElementById('editFreelancerModal')).show();
+}
+
+async function updateEverything() {
+    const freelancerId = document.getElementById("editFreelancerId").value;
+    
+    try {
+        // A. Update Basic Info (Freelancer Username, Email, Phone)
+        const basicPayload = {
+            id: parseInt(freelancerId),
+            username: document.getElementById("editUsername").value.trim(),
+            email: document.getElementById("editEmail").value.trim(),
+            phone: document.getElementById("editPhone").value.trim()
+        };
+
+        const basicRes = await fetch(`https://localhost:7053/api/v1/freelancers/${freelancerId}/update`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(basicPayload)
+        });
+        
+        if (!basicRes.ok) console.warn("Basic info update failed or returned no change.");
+
+        // B. Update Skills (Looping through each skill input)
+        const skillInputs = document.querySelectorAll(".skill-input");
+        for (let input of skillInputs) {
+            const sId = parseInt(input.dataset.id); // Ensure this is a Number
+            const sName = input.value.trim();
+            
+            const skillPayload = {
+                skillsetName: sName, // Ensure exact casing per your API requirement
+                id: sId 
+            };
+
+            console.log("Sending Skill Update:", skillPayload); // Debugging line
+
+            const sRes = await fetch(`https://localhost:7053/api/v1/freelancers/${sId}/skillset`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(skillPayload)
+            });
+            
+            if (!sRes.ok) {
+                const errorData = await sRes.json().catch(() => ({}));
+                console.error(`Skill ID ${sId} Failed:`, errorData);
+            }
+        }
+
+        // C. Update Hobbies (Looping through each hobby input)
+        const hobbyInputs = document.querySelectorAll(".hobby-input");
+        for (let input of hobbyInputs) {
+            const hId = parseInt(input.dataset.id); // Ensure this is a Number
+            const hName = input.value.trim();
+
+            const hobbyPayload = {
+                hobbyName: hName, // Ensure exact casing per your API requirement
+                id: hId
+            };
+
+            console.log("Sending Hobby Update:", hobbyPayload); // Debugging line
+
+            const hRes = await fetch(`https://localhost:7053/api/v1/freelancers/${hId}/hobby`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(hobbyPayload)
+            });
+
+            if (!hRes.ok) {
+                const errorData = await hRes.json().catch(() => ({}));
+                console.error(`Hobby ID ${hId} Failed:`, errorData);
+            }
+        }
+
+        alert("All changes processed!");
+        location.reload();
+    } catch (err) {
+        console.error("Main Error:", err);
+        alert("An error occurred: " + err.message);
+    }
+}
+
+// 1. Open the modal and store the freelancer ID
+function openAddInfoModal(id) {
+    document.getElementById("addInfoFreelancerId").value = id;
+    document.getElementById("newSkillsInput").value = "";
+    document.getElementById("newHobbiesInput").value = "";
+    new bootstrap.Modal(document.getElementById('addMoreInfoModal')).show();
+}
+
+async function submitNewInfo() {
+    const id = parseInt(document.getElementById("addInfoFreelancerId").value);
+    const skillsText = document.getElementById("newSkillsInput").value;
+    const hobbiesText = document.getElementById("newHobbiesInput").value;
+
+    const skillsets = skillsText.split(',').map(s => s.trim()).filter(s => s !== "");
+    const hobbies = hobbiesText.split(',').map(h => h.trim()).filter(h => h !== "");
+
+    if (skillsets.length === 0 && hobbies.length === 0) {
+        alert("Please enter at least one skill or hobby.");
+        return;
+    }
+
+    const payload = { skillsets, hobbies, id };
+
+    try {
+        const response = await fetch(`https://localhost:7053/api/v1/freelancers/${id}/add`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+            const text = await response.text(); 
+            const data = text ? JSON.parse(text) : {}; 
+            
+            alert("Items added successfully!");
+            location.reload();
+        } else {
+            const errText = await response.text();
+            alert("Failed to add items: " + errText);
+        }
+    } catch (err) {
+        console.error("Error:", err);
+        alert("An error occurred: " + err.message);
+    }
+}
+</script>
+
+</body>
+</html>
